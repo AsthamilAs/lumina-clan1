@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>LUMINA Clan</title>
+  <style>
+    /* ─── Reset & Base ─── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --gold:   #f5c842;
+      --light:  #ffe88a;
+      --glow:   #ffdd00;
+      --dark:   #0a0a1a;
+      --navy:   #0d1b3e;
+      --accent: #1a3a7e;
+      --card:   #111827;
+      --text:   #e2e8f0;
+      --muted:  #94a3b8;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ─── Page System ─── */
+    .page { display: none; min-height: 100vh; flex-direction: column; animation: fadeIn .5s ease; }
+    .page.active { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* ─── Starfield BG ─── */
+    .stars {
+      position: fixed; inset: 0; z-index: 0;
+      background: radial-gradient(ellipse at 20% 50%, #0d1b3e 0%, #0a0a1a 100%);
+      overflow: hidden;
+    }
+    .stars::before, .stars::after {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 10% 20%, #ffffff44 0%, transparent 100%),
+        radial-gradient(1px 1px at 30% 60%, #ffffff33 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 10%, #ffffff55 0%, transparent 100%),
+        radial-gradient(1px 1px at 70% 80%, #ffffff44 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 40%, #ffffff33 0%, transparent 100%),
+        radial-gradient(2px 2px at 15% 75%, #ffffff22 0%, transparent 100%),
+        radial-gradient(2px 2px at 55% 45%, #ffffff22 0%, transparent 100%),
+        radial-gradient(2px 2px at 80% 15%, #ffffff22 0%, transparent 100%);
+      animation: twinkle 4s infinite alternate;
+    }
+    .stars::after { animation-delay: 2s; opacity: .6; }
+    @keyframes twinkle { from { opacity: .6; } to { opacity: 1; } }
+
+    /* ─── Layout Wrappers ─── */
+    .page-content { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; }
+
+    /* ══════════════════════════════════
+       PAGE 1 — HOME
+    ══════════════════════════════════ */
+    #page1 .hero {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      text-align: center; padding: 60px 20px 40px;
+    }
+    .clan-emblem {
+      width: 120px; height: 120px;
+      background: linear-gradient(135deg, var(--gold), var(--light));
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 52px;
+      box-shadow: 0 0 40px var(--glow), 0 0 80px #ffdd0055;
+      margin-bottom: 30px;
+      animation: pulse 3s ease-in-out infinite;
+    }
+    @keyframes pulse {
+      0%,100% { box-shadow: 0 0 40px var(--glow), 0 0 80px #ffdd0055; }
+      50%      { box-shadow: 0 0 60px var(--glow), 0 0 120px #ffdd0077; }
+    }
+    .clan-name {
+      font-size: clamp(3rem, 10vw, 7rem);
+      font-weight: 900;
+      letter-spacing: 0.15em;
+      background: linear-gradient(135deg, var(--gold) 0%, #fff5c0 50%, var(--gold) 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      text-shadow: none;
+      margin-bottom: 8px;
+    }
+    .clan-tagline {
+      font-size: 1rem; letter-spacing: 0.4em; color: var(--gold);
+      text-transform: uppercase; margin-bottom: 40px; opacity: .8;
+    }
+    .divider {
+      width: 80px; height: 3px;
+      background: linear-gradient(90deg, transparent, var(--gold), transparent);
+      margin: 0 auto 40px;
+      border-radius: 2px;
+    }
+    .about-box {
+      max-width: 700px;
+      background: linear-gradient(135deg, rgba(26,58,126,.35), rgba(13,27,62,.5));
+      border: 1px solid rgba(245,200,66,.2);
+      border-radius: 20px;
+      padding: 36px 44px;
+      backdrop-filter: blur(10px);
+      margin-bottom: 60px;
+    }
+    .about-box h2 {
+      font-size: 1.1rem; letter-spacing: .3em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 18px;
+    }
+    .about-box p {
+      font-size: 1.1rem; line-height: 1.8; color: var(--text); opacity: .9;
+    }
+    .stats-row {
+      display: flex; gap: 40px; margin-bottom: 60px; flex-wrap: wrap; justify-content: center;
+    }
+    .stat { text-align: center; }
+    .stat-num { font-size: 2.2rem; font-weight: 800; color: var(--gold); }
+    .stat-label { font-size: .75rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+
+    /* ─── Next Button ─── */
+    .btn-next {
+      display: inline-flex; align-items: center; gap: 12px;
+      padding: 16px 44px;
+      background: linear-gradient(135deg, #c8960c, var(--gold), var(--light));
+      color: #0a0a1a;
+      font-size: 1rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+      border: none; border-radius: 50px; cursor: pointer;
+      box-shadow: 0 8px 32px rgba(245,200,66,.4), 0 2px 8px rgba(0,0,0,.4);
+      transition: transform .2s, box-shadow .2s;
+      margin-bottom: 50px;
+    }
+    .btn-next:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 44px rgba(245,200,66,.6), 0 4px 12px rgba(0,0,0,.5);
+    }
+    .btn-next:active { transform: scale(.98); }
+    .btn-next .arrow { font-size: 1.2rem; transition: transform .2s; }
+    .btn-next:hover .arrow { transform: translateX(5px); }
+
+    /* ══════════════════════════════════
+       PAGE 2 — MEMBERS
+    ══════════════════════════════════ */
+    .page-header {
+      text-align: center; padding: 50px 20px 30px;
+    }
+    .page-header h1 {
+      font-size: clamp(2rem, 6vw, 3.5rem); font-weight: 900; letter-spacing: .1em;
+      background: linear-gradient(135deg, var(--gold), var(--light));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+      margin-bottom: 10px;
+    }
+    .page-header p { color: var(--muted); letter-spacing: .15em; text-transform: uppercase; font-size: .85rem; }
+
+    /* Member cards grid */
+    .members-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 24px; padding: 10px 40px 30px; max-width: 1200px; margin: 0 auto; width: 100%;
+    }
+    .member-card {
+      background: linear-gradient(135deg, rgba(26,58,126,.3), rgba(10,10,26,.5));
+      border: 1px solid rgba(245,200,66,.15);
+      border-radius: 18px; padding: 28px;
+      backdrop-filter: blur(8px);
+      transition: transform .2s, border-color .2s;
+      position: relative; overflow: hidden;
+    }
+    .member-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--gold), var(--light));
+      opacity: 0; transition: opacity .2s;
+    }
+    .member-card:hover { transform: translateY(-5px); border-color: rgba(245,200,66,.4); }
+    .member-card:hover::before { opacity: 1; }
+    .member-avatar {
+      width: 64px; height: 64px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--gold), var(--accent));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 28px; margin-bottom: 16px;
+      box-shadow: 0 0 20px rgba(245,200,66,.3);
+    }
+    .member-name { font-size: 1.2rem; font-weight: 700; color: var(--gold); margin-bottom: 4px; }
+    .member-role {
+      font-size: .75rem; letter-spacing: .2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 14px;
+    }
+    .member-bio { font-size: .9rem; line-height: 1.7; color: var(--text); opacity: .8; margin-bottom: 16px; }
+    .member-skills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .skill-tag {
+      font-size: .72rem; padding: 4px 12px;
+      background: rgba(245,200,66,.12); border: 1px solid rgba(245,200,66,.25);
+      border-radius: 20px; color: var(--gold); letter-spacing: .05em;
+    }
+
+    /* Add member form */
+    .add-member-section {
+      max-width: 620px; margin: 10px auto 40px; padding: 0 20px;
+      text-align: center;
+    }
+    .btn-add {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 36px;
+      background: transparent;
+      border: 2px solid var(--gold);
+      color: var(--gold);
+      border-radius: 50px; font-size: .95rem; font-weight: 600;
+      cursor: pointer; letter-spacing: .08em; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .btn-add:hover { background: rgba(245,200,66,.12); transform: translateY(-2px); }
+
+    /* Modal */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 100;
+      background: rgba(0,0,0,.7); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn .3s ease; }
+    .modal {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid rgba(245,200,66,.25);
+      border-radius: 24px; padding: 40px;
+      width: 100%; max-width: 520px; max-height: 90vh; overflow-y: auto;
+      position: relative;
+    }
+    .modal h3 {
+      font-size: 1.4rem; font-weight: 800; color: var(--gold);
+      letter-spacing: .1em; margin-bottom: 28px; text-align: center;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.4rem; cursor: pointer; line-height: 1;
+      transition: color .2s;
+    }
+    .modal-close:hover { color: var(--gold); }
+    .form-group { margin-bottom: 20px; }
+    .form-group label {
+      display: block; font-size: .8rem; letter-spacing: .15em;
+      text-transform: uppercase; color: var(--muted); margin-bottom: 8px;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%; padding: 12px 16px;
+      background: rgba(255,255,255,.05); border: 1px solid rgba(245,200,66,.2);
+      border-radius: 10px; color: var(--text); font-size: .95rem;
+      outline: none; transition: border-color .2s; font-family: inherit;
+    }
+    .form-group input:focus, .form-group textarea:focus, .form-group select:focus {
+      border-color: var(--gold); background: rgba(245,200,66,.05);
+    }
+    .form-group textarea { resize: vertical; min-height: 80px; }
+    .form-group select option { background: #1e293b; }
+    .btn-submit {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #c8960c, var(--gold));
+      color: #0a0a1a; font-size: 1rem; font-weight: 700;
+      border: none; border-radius: 12px; cursor: pointer;
+      letter-spacing: .08em; text-transform: uppercase;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .btn-submit:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,200,66,.35); }
+
+    /* Progress bar */
+    .progress-bar-wrap {
+      max-width: 700px; margin: 0 auto 30px; padding: 0 40px;
+    }
+    .progress-label {
+      display: flex; justify-content: space-between; margin-bottom: 8px;
+      font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    }
+    .progress-track {
+      height: 8px; background: rgba(255,255,255,.08); border-radius: 10px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--gold), var(--light));
+      border-radius: 10px; transition: width .5s ease;
+    }
+
+    /* Nav row */
+    .nav-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 20px 40px 40px; max-width: 1200px; margin: 0 auto; width: 100%; flex-wrap: wrap; gap: 12px;
+    }
+    .btn-back {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 12px 28px;
+      background: transparent; border: 2px solid rgba(245,200,66,.3);
+      color: var(--muted); border-radius: 50px;
+      font-size: .9rem; font-weight: 600; cursor: pointer;
+      letter-spacing: .08em; text-transform: uppercase;
+      transition: all .2s;
+    }
+    .btn-back:hover { border-color: var(--gold); color: var(--gold); }
+
+    /* ══════════════════════════════════
+       PAGE 3 — MEMORIES
+    ══════════════════════════════════ */
+    .memories-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 20px; padding: 10px 40px 30px; max-width: 1200px; margin: 0 auto; width: 100%;
+    }
+    .memory-card {
+      background: linear-gradient(135deg, rgba(26,58,126,.3), rgba(10,10,26,.5));
+      border: 1px solid rgba(245,200,66,.15);
+      border-radius: 18px; overflow: hidden;
+      transition: transform .2s, border-color .2s;
+    }
+    .memory-card:hover { transform: translateY(-5px); border-color: rgba(245,200,66,.4); }
+    .memory-card img {
+      width: 100%; height: 200px; object-fit: cover; display: block;
+      transition: transform .3s;
+    }
+    .memory-card:hover img { transform: scale(1.04); }
+    .memory-card-body { padding: 18px 20px; }
+    .memory-card-title { font-size: 1rem; font-weight: 700; color: var(--gold); margin-bottom: 6px; }
+    .memory-card-desc { font-size: .87rem; color: var(--muted); line-height: 1.6; }
+
+    /* Add memory placeholder */
+    .add-memory-placeholder {
+      background: linear-gradient(135deg, rgba(26,58,126,.15), rgba(10,10,26,.3));
+      border: 2px dashed rgba(245,200,66,.25);
+      border-radius: 18px; overflow: hidden;
+      height: 260px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 12px;
+      cursor: pointer; transition: all .2s;
+    }
+    .add-memory-placeholder:hover {
+      border-color: var(--gold); background: rgba(245,200,66,.05);
+    }
+    .add-memory-placeholder .plus { font-size: 2.5rem; color: var(--gold); opacity: .6; }
+    .add-memory-placeholder span { font-size: .85rem; letter-spacing: .15em; text-transform: uppercase; color: var(--muted); }
+
+    /* Image modal */
+    .img-modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 200;
+      background: rgba(0,0,0,.85); backdrop-filter: blur(6px);
+      align-items: center; justify-content: center; padding: 20px;
+    }
+    .img-modal-overlay.open { display: flex; animation: fadeIn .3s ease; }
+    .img-modal {
+      background: linear-gradient(135deg, #0f172a, #1e293b);
+      border: 1px solid rgba(245,200,66,.25);
+      border-radius: 24px; padding: 36px;
+      width: 100%; max-width: 540px; position: relative;
+    }
+    .img-modal h3 { font-size: 1.3rem; font-weight: 800; color: var(--gold); margin-bottom: 24px; text-align: center; }
+    .img-upload-area {
+      border: 2px dashed rgba(245,200,66,.3); border-radius: 14px;
+      padding: 40px 20px; text-align: center; margin-bottom: 20px; cursor: pointer;
+      transition: all .2s;
+    }
+    .img-upload-area:hover { border-color: var(--gold); background: rgba(245,200,66,.04); }
+    .img-upload-area input[type="file"] { display: none; }
+    .img-upload-area .upload-icon { font-size: 2.5rem; margin-bottom: 10px; }
+    .img-upload-area p { color: var(--muted); font-size: .9rem; }
+    .img-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 10px; margin-bottom: 16px; display: none; }
+    .img-modal-close {
+      position: absolute; top: 16px; right: 20px;
+      background: none; border: none; color: var(--muted);
+      font-size: 1.4rem; cursor: pointer; transition: color .2s;
+    }
+    .img-modal-close:hover { color: var(--gold); }
+
+    /* Lightbox */
+    .lightbox {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,.92); align-items: center; justify-content: center;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 12px; object-fit: contain; }
+    .lightbox-close {
+      position: absolute; top: 20px; right: 28px; font-size: 2rem;
+      background: none; border: none; color: #fff; cursor: pointer; opacity: .7; transition: opacity .2s;
+    }
+    .lightbox-close:hover { opacity: 1; }
+
+    /* ══════════════════════════════════
+       PAGE 4 — INTRO VIDEO
+    ══════════════════════════════════ */
+    .video-container {
+      max-width: 900px; margin: 0 auto; padding: 40px 20px;
+      flex: 1; display: flex; flex-direction: column; justify-content: center;
+    }
+    .video-box {
+      background: linear-gradient(135deg, rgba(26,58,126,.3), rgba(10,10,26,.5));
+      border: 1px solid rgba(245,200,66,.15);
+      border-radius: 24px; overflow: hidden;
+      padding: 36px; text-align: center;
+      backdrop-filter: blur(8px);
+    }
+    .video-box h2 {
+      font-size: 1.4rem; font-weight: 800; color: var(--gold);
+      letter-spacing: .1em; margin-bottom: 8px;
+    }
+    .video-box p {
+      color: var(--muted); font-size: .95rem; margin-bottom: 32px;
+    }
+    .video-player {
+      width: 100%; max-width: 800px; margin: 0 auto;
+      aspect-ratio: 16/9; background: #000;
+      border-radius: 16px; overflow: hidden;
+      box-shadow: 0 0 40px rgba(245,200,66,.2);
+      margin-bottom: 32px;
+    }
+    .video-player video {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .video-placeholder {
+      width: 100%; height: 100%;
+      display: flex; flex-direction: column;
+      align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(13,27,62,.6), rgba(10,10,26,.8));
+      color: var(--muted); font-size: 3rem;
+    }
+    .upload-video-btn {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 14px 36px;
+      background: linear-gradient(135deg, #c8960c, var(--gold));
+      color: #0a0a1a;
+      border: none; border-radius: 50px;
+      font-size: .95rem; font-weight: 600; cursor: pointer;
+      letter-spacing: .08em; text-transform: uppercase;
+      transition: all .2s;
+      margin-bottom: 16px;
+    }
+    .upload-video-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(245,200,66,.35); }
+    .upload-video-btn input[type="file"] { display: none; }
+    .video-info {
+      font-size: .85rem; color: var(--muted); margin-top: 16px;
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      .members-grid, .memories-grid { grid-template-columns: 1fr; padding: 10px 20px 30px; }
+      .about-box { padding: 28px 24px; }
+      .nav-row { padding: 20px 20px 40px; }
+      .video-box { padding: 24px; }
+    }
+
+    /* ─── Ending Section ─── */
+    .ending-section {
+      background: linear-gradient(135deg, #c8960c 0%, var(--gold) 25%, #ffdd00 50%, var(--light) 75%, #f5c842 100%);
+      padding: 80px 40px;
+      margin: 40px auto;
+      max-width: 1000px;
+      border-radius: 24px;
+      text-align: center;
+      box-shadow: 0 0 60px rgba(245,200,66,.5), 0 0 120px rgba(255,221,0,.3);
+      animation: glowPulse 3s ease-in-out infinite;
+      position: relative;
+      overflow: hidden;
+    }
+    .ending-section::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255,255,255,.3), transparent 50%);
+      pointer-events: none;
+    }
+    .ending-content {
+      position: relative;
+      z-index: 1;
+    }
+    .ending-section h2 {
+      font-size: 3rem;
+      font-weight: 900;
+      color: #0a0a1a;
+      letter-spacing: 0.1em;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 10px rgba(0,0,0,.2);
+    }
+    .ending-section p {
+      font-size: 1.1rem;
+      color: #1a1a2e;
+      line-height: 1.8;
+      margin-bottom: 28px;
+      font-weight: 500;
+    }
+    .ending-stars {
+      font-size: 2.5rem;
+      letter-spacing: 1.5rem;
+      margin: 32px 0;
+      animation: twinkleStars 2s ease-in-out infinite;
+    }
+    .ending-tagline {
+      font-size: 1.3rem;
+      font-weight: 700;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: #0a0a1a;
+      margin-top: 24px;
+    }
+    @keyframes glowPulse {
+      0%, 100% { box-shadow: 0 0 60px rgba(245,200,66,.5), 0 0 120px rgba(255,221,0,.3); }
+      50% { box-shadow: 0 0 80px rgba(245,200,66,.7), 0 0 160px rgba(255,221,0,.5); }
+    }
+    @keyframes twinkleStars {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: .7; transform: scale(1.1); }
+    }
+    @media (max-width: 600px) {
+      .ending-section {
+        padding: 50px 20px;
+        margin: 30px 20px;
+      }
+      .ending-section h2 {
+        font-size: 2rem;
+      }
+      .ending-section p {
+        font-size: .95rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Starfield -->
+<div class="stars"></div>
+
+<!-- ══════════════ PAGE 1 ══════════════ -->
+<div id="page1" class="page active">
+  <div class="page-content">
+    <div class="hero">
+      <div class="clan-emblem"><img src="lumina-logo.png" alt="LUMINA Logo" style="width:100%; height:100%; object-fit:contain;"></div>
+      <h1 class="clan-name">LUMINA</h1>
+      <p class="clan-tagline">Technical Clan · Est. 2024</p>
+      <div class="divider"></div>
+
+      <div class="about-box">
+        <h2>About the Clan</h2>
+        <p>Our clan is a light for the basher community. We lighten up many rookies and bashers — guiding them through the dark, sharing knowledge, and building the next generation of technical legends together.</p>
+      </div>
+
+      <div class="stats-row">
+        <div class="stat">
+          <div class="stat-num" id="memberCount">0</div>
+          <div class="stat-label">Members</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num" id="memoryCount">0</div>
+          <div class="stat-label">Memories</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Legacy</div>
+        </div>
+      </div>
+
+      <button class="btn-next" onclick="goTo('page2')">
+        Intro Video <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 2 ══════════════ -->
+<div id="page2" class="page">
+  <div class="page-content">
+    <div class="video-container">
+      <div class="video-box">
+        <h2>Clan Intro Video</h2>
+        <p>Welcome to LUMINA</p>
+
+        <div class="video-player" id="videoPlayer">
+          <div class="video-placeholder" id="videoPlaceholder">
+            🎬
+          </div>
+          <video id="videoElement" style="display:none;" controls></video>
+        </div>
+
+        <button class="upload-video-btn" onclick="document.getElementById('videoFileInput').click()">
+          📹 Upload Video
+        </button>
+        <input type="file" id="videoFileInput" accept="video/*" onchange="uploadVideo(event)" />
+
+        <div class="video-info" id="videoInfo">
+          Supported formats: MP4, WebM, OGG
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="goTo('page1')">← Back</button>
+      <button class="btn-next" style="margin-bottom:0" onclick="goTo('page3')">
+        Members <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 3 ══════════════ -->
+<div id="page3" class="page">
+  <div class="page-content">
+    <div class="page-header">
+      <h1>Clan Members</h1>
+      <p>The warriors of Lumina</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-bar-wrap">
+      <div class="progress-label">
+        <span>Roster Progress</span>
+        <span id="progressText">0 / 10 Members</span>
+      </div>
+      <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    </div>
+
+    <!-- Cards -->
+    <div class="members-grid" id="membersGrid"></div>
+
+    <!-- Add button -->
+    <div class="add-member-section">
+      <button class="btn-add" onclick="openMemberModal()">
+        <span>＋</span> Add Member
+      </button>
+    </div>
+
+    <!-- Nav -->
+    <div class="nav-row">
+      <button class="btn-back" onclick="goTo('page2')">← Back</button>
+      <button class="btn-next" style="margin-bottom:0" onclick="goTo('page4')">
+        Memories <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 4 ══════════════ -->
+<div id="page4" class="page">
+  <div class="page-content">
+    <div class="page-header">
+      <h1>Memories</h1>
+      <p>Our journey, captured forever</p>
+    </div>
+
+    <div class="memories-grid" id="memoriesGrid">
+      <!-- Add-new placeholder -->
+      <div class="add-memory-placeholder" onclick="openImgModal()">
+        <div class="plus">＋</div>
+        <span>Add Memory</span>
+      </div>
+    </div>
+
+    <div class="nav-row">
+      <button class="btn-back" onclick="goTo('page3')">← Back</button>
+      <button class="btn-next" style="margin-bottom:0" onclick="goTo('page5')">
+        Finale <span class="arrow">→</span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PAGE 5 ══════════════ -->
+<div id="page5" class="page">
+  <div class="page-content" style="display: flex; justify-content: center; align-items: center; padding: 60px 20px;">
+    <div class="ending-section">
+      <div class="ending-content">
+        <h2>✨ Together We Shine ✨</h2>
+        <p>Thank you for being part of LUMINA. Every member, every memory, every moment we share makes us stronger. We are a light in the darkness, guiding each other to greatness.</p>
+        <div class="ending-stars">⭐ 🌟 ✨ 💫 ⭐</div>
+        <p class="ending-tagline">United in Code, Bound by Spirit</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="nav-row">
+    <button class="btn-back" onclick="goTo('page4')">← Back</button>
+    <button class="btn-next" style="margin-bottom:0" onclick="goTo('page1')">
+      Home <span class="arrow">→</span>
+    </button>
+  </div>
+<div class="modal-overlay" id="memberModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeMemberModal()">✕</button>
+    <h3>Add Clan Member</h3>
+    <div class="form-group">
+      <label>Name</label>
+      <input type="text" id="mName" placeholder="e.g. Shadow Reaper" />
+    </div>
+    <div class="form-group">
+      <label>Role</label>
+      <select id="mRole">
+        <option value="">Select role…</option>
+        <option>Captain Basher</option>
+        <option>Lead Organizer</option>
+        <option>Basher/Lead Organizer</option>
+        <option>Member</option>
+        <option>Rookie</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Bio</label>
+      <textarea id="mBio" placeholder="Short intro…"></textarea>
+    </div>
+    <div class="form-group">
+      <label>Skills (comma separated)</label>
+      <input type="text" id="mSkills" placeholder="e.g. Python, Pentesting, CTF" />
+    </div>
+    <div class="form-group">
+      <label>Emoji Avatar</label>
+      <input type="text" id="mEmoji" placeholder="e.g. 🦅 or 🔥" maxlength="4" />
+    </div>
+    <button class="btn-submit" onclick="addMember()">Add to Clan</button>
+  </div>
+</div>
+
+<!-- ══════════════ IMAGE MODAL ══════════════ -->
+<div class="img-modal-overlay" id="imgModal">
+  <div class="img-modal">
+    <button class="img-modal-close" onclick="closeImgModal()">✕</button>
+    <h3>Add Memory</h3>
+    <div class="img-upload-area" onclick="document.getElementById('imgFileInput').click()">
+      <input type="file" id="imgFileInput" accept="image/*" onchange="previewImg(event)" />
+      <div class="upload-icon">🖼️</div>
+      <p>Click to choose an image</p>
+    </div>
+    <img id="imgPreview" class="img-preview" alt="preview" />
+    <div class="form-group">
+      <label>Title</label>
+      <input type="text" id="imgTitle" placeholder="e.g. First LAN Party" />
+    </div>
+    <div class="form-group">
+      <label>Description</label>
+      <textarea id="imgDesc" placeholder="A short caption…"></textarea>
+    </div>
+    <button class="btn-submit" onclick="addMemory()">Save Memory</button>
+  </div>
+</div>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" onclick="closeLightbox()">✕</button>
+  <img id="lightboxImg" src="" alt="" />
+</div>
+
+<script>
+  // ─── Data Store ───
+  let members  = JSON.parse(localStorage.getItem('lumina_members')  || '[]');
+  let memories = JSON.parse(localStorage.getItem('lumina_memories') || '[]');
+  let introVideo = localStorage.getItem('lumina_introVideo') || null;
+  let currentImgData = null;
+
+  // Initialize/update first member
+  const hamdhanData = {
+    name: 'Hamdhan',
+    role: 'Captain Basher',
+    bio: 'Friendly with positive vibes',
+    skills: ['Data Engineer'],
+    emoji: '👤'
+  };
+  if (members.length === 0) {
+    members.push(hamdhanData);
+  } else {
+    members[0] = hamdhanData;
+  }
+  localStorage.setItem('lumina_members', JSON.stringify(members));
+
+  // ─── Page Navigation ───
+  function goTo(id) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0, 0);
+    if (id === 'page1') updateHomeStats();
+    if (id === 'page2') renderVideo();
+    if (id === 'page3') renderMembers();
+    if (id === 'page4') renderMemories();
+  }
+
+  // ─── Home stats ───
+  function updateHomeStats() {
+    document.getElementById('memberCount').textContent = members.length;
+    document.getElementById('memoryCount').textContent = memories.length;
+  }
+
+  // ─── Members ───
+  function renderMembers() {
+    const grid = document.getElementById('membersGrid');
+    grid.innerHTML = '';
+    members.forEach((m, i) => {
+      const card = document.createElement('div');
+      card.className = 'member-card';
+      card.innerHTML = `
+        <div class="member-avatar">${m.emoji || '👤'}</div>
+        <div class="member-name">${m.name}</div>
+        <div class="member-role">${m.role}</div>
+        <div class="member-bio">${m.bio}</div>
+        <div class="member-skills">${(m.skills||[]).map(s=>`<span class="skill-tag">${s}</span>`).join('')}</div>
+      `;
+      grid.appendChild(card);
+    });
+    // progress
+    const pct = Math.min(members.length / 10 * 100, 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+    document.getElementById('progressText').textContent = members.length + ' / 10 Members';
+  }
+
+  function openMemberModal() {
+    document.getElementById('memberModal').classList.add('open');
+  }
+  function closeMemberModal() {
+    document.getElementById('memberModal').classList.remove('open');
+    ['mName','mBio','mSkills','mEmoji'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('mRole').value = '';
+  }
+  function addMember() {
+    const name   = document.getElementById('mName').value.trim();
+    const role   = document.getElementById('mRole').value;
+    const bio    = document.getElementById('mBio').value.trim();
+    const skills = document.getElementById('mSkills').value.split(',').map(s=>s.trim()).filter(Boolean);
+    const emoji  = document.getElementById('mEmoji').value.trim() || '👤';
+    if (!name) { alert('Please enter a name.'); return; }
+    members.push({ name, role, bio, skills, emoji });
+    localStorage.setItem('lumina_members', JSON.stringify(members));
+    closeMemberModal();
+    renderMembers();
+  }
+
+  // ─── Memories ───
+  function renderMemories() {
+    const grid = document.getElementById('memoriesGrid');
+    grid.innerHTML = '';
+    // Add placeholder first
+    const placeholder = document.createElement('div');
+    placeholder.className = 'add-memory-placeholder';
+    placeholder.innerHTML = '<div class="plus">＋</div><span>Add Memory</span>';
+    placeholder.onclick = openImgModal;
+    grid.appendChild(placeholder);
+    memories.slice().reverse().forEach((m, i) => {
+      const card = document.createElement('div');
+      card.className = 'memory-card';
+      card.innerHTML = `
+        <img src="${m.img}" alt="${m.title}" onclick="openLightbox('${m.img}')" style="cursor:pointer"/>
+        <div class="memory-card-body">
+          <div class="memory-card-title">${m.title}</div>
+          <div class="memory-card-desc">${m.desc}</div>
+        </div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  function openImgModal() {
+    currentImgData = null;
+    document.getElementById('imgPreview').style.display = 'none';
+    document.getElementById('imgPreview').src = '';
+    document.getElementById('imgTitle').value = '';
+    document.getElementById('imgDesc').value = '';
+    document.getElementById('imgFileInput').value = '';
+    document.getElementById('imgModal').classList.add('open');
+  }
+  function closeImgModal() {
+    document.getElementById('imgModal').classList.remove('open');
+  }
+  function previewImg(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = ev => {
+      currentImgData = ev.target.result;
+      const prev = document.getElementById('imgPreview');
+      prev.src = currentImgData;
+      prev.style.display = 'block';
+    };
+    reader.readAsDataURL(file);
+  }
+  function addMemory() {
+    if (!currentImgData) { alert('Please choose an image.'); return; }
+    const title = document.getElementById('imgTitle').value.trim() || 'Untitled Memory';
+    const desc  = document.getElementById('imgDesc').value.trim();
+    memories.push({ img: currentImgData, title, desc });
+    localStorage.setItem('lumina_memories', JSON.stringify(memories));
+    closeImgModal();
+    renderMemories();
+  }
+
+  function openLightbox(src) {
+    document.getElementById('lightboxImg').src = src;
+    document.getElementById('lightbox').classList.add('open');
+  }
+  function closeLightbox() {
+    document.getElementById('lightbox').classList.remove('open');
+  }
+
+  // ─── Video Page ───
+  function renderVideo() {
+    if (introVideo) {
+      document.getElementById('videoPlaceholder').style.display = 'none';
+      const videoEl = document.getElementById('videoElement');
+      videoEl.style.display = 'block';
+      videoEl.src = introVideo;
+      document.getElementById('videoInfo').textContent = 'Video loaded successfully!';
+    } else {
+      document.getElementById('videoPlaceholder').style.display = 'flex';
+      document.getElementById('videoElement').style.display = 'none';
+      document.getElementById('videoInfo').textContent = 'Supported formats: MP4, WebM, OGG';
+    }
+  }
+
+  function uploadVideo(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+
+    // Check file size (limit to 100MB)
+    if (file.size > 100 * 1024 * 1024) {
+      alert('Video file too large. Maximum size is 100MB.');
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = ev => {
+      introVideo = ev.target.result;
+      localStorage.setItem('lumina_introVideo', introVideo);
+      renderVideo();
+      document.getElementById('videoFileInput').value = '';
+    };
+    reader.readAsDataURL(file);
+  }
+
+  // Close modals on overlay click
+  document.getElementById('memberModal').addEventListener('click', function(e) {
+    if (e.target === this) closeMemberModal();
+  });
+  document.getElementById('imgModal').addEventListener('click', function(e) {
+    if (e.target === this) closeImgModal();
+  });
+  document.getElementById('lightbox').addEventListener('click', function(e) {
+    if (e.target === this) closeLightbox();
+  });
+
+  // ─── Init ───
+  updateHomeStats();
+  renderVideo();
+</script>
+</body>
+</html>
